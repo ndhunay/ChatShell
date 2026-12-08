@@ -35,7 +35,7 @@ Toggleable rules grouped by scope:
 **Header & Top Nav**
 | Toggle | Description |
 |---|---|
-| Hide model selector | Remove the model picker from the top nav |
+| Hide model selector | Hide the model picker in the message box |
 | Hide top header clutter | Minimize the top header bar |
 
 **Layout & Spacing**
@@ -49,10 +49,9 @@ Toggleable rules grouped by scope:
 **Left Navigation**
 | Toggle | Description |
 |---|---|
-| Hide Library | Hide the Library link |
-| Hide Apps | Hide the Apps link |
-| Hide Deep research | Hide the Deep research link |
-| Hide GPTs / Explore GPTs | Hide the GPTs section |
+| Hide Images | Hide the Images button in the left rail (was Library) |
+| Hide Plugins | Hide the Plugins button in the left rail (was Apps) |
+| Hide Explore | Hide the Explore button in the left rail (was GPTs) |
 
 All toggles persist across reloads.
 
@@ -165,10 +164,12 @@ If stored settings are missing or corrupted, the extension falls back to `STORAG
 
 ## How Sidebar Hide Rules Work
 
-Each sidebar item (Library, Apps, Deep research, GPTs) has:
+Each left-rail item (Images, Plugins, Explore) has:
 1. A selector config in `selectors.js` with CSS selectors, optional ARIA matching, and text-based fallback **scoped strictly to `nav` elements**.
 2. A rule in `rules.js` with `scope: 'sidebar'` that calls `applySidebarHideRule()`.
-3. The helper finds the element, walks up to its containing `<li>`, and toggles `chs-hidden`.
+3. The helper finds the element, walks up to its containing `<li>` if there is one, and toggles `chs-hidden`.
+
+Text fallbacks never match chat links (`/c/…`, `/g/…`) or message content, so a chat titled "Images" is never hidden.
 
 This ensures:
 - Only sidebar navigation items are affected, never chat content.
@@ -182,7 +183,7 @@ Set `const DEBUG = true;` in `src/dom-utils.js`, then check the console for `[Ch
 ## Known Limitations
 
 - **ChatGPT DOM changes**: Selectors may need updating when ChatGPT changes its markup. The layered strategy provides resilience, but major layout changes require selector updates in `selectors.js`.
-- **Sidebar label changes**: If ChatGPT renames sidebar items (e.g., "Library" → "My Stuff"), the text-based fallback in the corresponding selector config needs updating. CSS and ARIA strategies are tried first and may continue to work.
+- **Sidebar label changes**: If ChatGPT renames sidebar items (e.g., "Images" → "Gallery"), the text-based fallback in the corresponding selector config needs updating. CSS and ARIA strategies are tried first and may continue to work.
 - **Composer interaction**: ChatGPT's ProseMirror editor requires workarounds for text insertion. Editor framework changes may require updating `setComposerText()`.
 - **No server sync**: All data is local to the browser.
 - **Chat identity**: Keyed by conversation ID from `/c/<uuid>` URLs. New unsaved chats can't be tracked until they get a URL.

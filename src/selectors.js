@@ -7,8 +7,10 @@
  * ADDING NEW SELECTORS:
  * 1. Add a new key to SELECTORS with a descriptive name.
  * 2. Provide `cssSelectors` (array of CSS selectors tried in order),
- *    `ariaMatch` (object with role/label to match), and/or
- *    `textMatch` (object with text + scopeSelector for text-based fallback).
+ *    `ariaMatch` (role + labelPattern, optional scopeSelector; matches native
+ *    elements too, e.g. role 'button' also checks <button>), and/or
+ *    `textMatch` (text + scopeSelector for a text-based fallback; chat links
+ *    are never matched, so a chat titled "Images" can't be hidden).
  * 3. Use `findElement()` from dom-utils.js with the new key.
  */
 
@@ -17,21 +19,23 @@ var SELECTORS = {
 
   // ── Header / top nav ─────────────────────────────────────────────────────
 
+  /**
+   * Model picker. Since the late-2026 redesign it sits inside the composer
+   * (label "Select ChatGPT model", visible text is the effort level, e.g. "High").
+   * No text fallback: the word "ChatGPT" also labels the sidebar home link.
+   */
   modelSelector: {
     cssSelectors: [
-      '[data-testid="model-selector"]',
-      'button[data-testid="model-switcher"]',
-      'nav button[data-testid*="model"]'
+      'button[aria-label="Select ChatGPT model"]',
+      'form button[aria-label*="model" i]',
+      'header button[aria-label*="model" i]',
+      '[data-testid="model-switcher-dropdown-button"]',
+      '[data-testid="model-selector"]'
     ],
     ariaMatch: {
       role: 'button',
-      labelPattern: /model|Model/
-    },
-    textMatch: {
-      text: 'ChatGPT',
-      scopeSelector: 'nav, header, [role="banner"], main > div:first-child',
-      maxAncestorDepth: 4,
-      maxHeight: 80
+      labelPattern: /\bmodel\b/i,
+      scopeSelector: 'form, header'
     }
   },
 
@@ -66,65 +70,43 @@ var SELECTORS = {
    * IMPORTANT: text matching for sidebar items is scoped to `nav` elements only,
    * never the full page, to avoid hiding chat content or unrelated UI.
    */
-  sidebarLibrary: {
+  // Since the redesign these live in the icon rail (nav[aria-label="App navigation"])
+  // as buttons with data-sidebar-destination. Old link selectors are kept as
+  // fallbacks for accounts still on the previous layout.
+  sidebarImages: {
     cssSelectors: [
-      'nav a[href="/library"]',
-      'nav a[href^="/library"]',
-      'nav a[data-testid="library"]',
-      'nav [data-testid*="library"]'
+      'nav [data-sidebar-destination="builtin:images"]',
+      'nav a[href^="/images"]',
+      'nav a[href^="/library"]'
     ],
     textMatch: {
-      text: 'Library',
-      scopeSelector: 'nav',
-      maxAncestorDepth: 3,
-      maxHeight: 50
-    }
-  },
-
-  sidebarApps: {
-    cssSelectors: [
-      'nav a[href="/apps"]',
-      'nav a[href^="/apps"]',
-      'nav a[data-testid="apps"]',
-      'nav [data-testid*="apps"]'
-    ],
-    textMatch: {
-      text: 'Apps',
-      scopeSelector: 'nav',
-      maxAncestorDepth: 3,
-      maxHeight: 50
-    }
-  },
-
-  sidebarDeepResearch: {
-    cssSelectors: [
-      'nav a[href*="deep-research"]',
-      'nav a[data-testid*="deep-research"]',
-      'nav [data-testid*="deep-research"]'
-    ],
-    textMatch: {
-      text: 'Deep research',
-      scopeSelector: 'nav',
+      text: 'Images',
+      scopeSelector: 'nav[aria-label="App navigation"]',
       maxAncestorDepth: 4,
       maxHeight: 60
     }
   },
 
-  sidebarGPTs: {
+  sidebarPlugins: {
     cssSelectors: [
-      'nav a[href="/gpts/discovery"]',
-      'nav a[href="/gpts/mine"]',
-      'nav a[href^="/gpts"]',
-      'nav a[data-testid*="gpt"]',
-      'nav [data-testid*="explore"]'
+      'nav [data-sidebar-destination="builtin:customize"]',
+      'nav a[href^="/apps"]'
     ],
-    ariaMatch: {
-      role: 'link',
-      labelPattern: /GPTs|Explore GPTs/i
-    },
     textMatch: {
-      text: 'Explore GPTs',
-      scopeSelector: 'nav',
+      text: 'Plugins',
+      scopeSelector: 'nav[aria-label="App navigation"]',
+      maxAncestorDepth: 4,
+      maxHeight: 60
+    }
+  },
+
+  sidebarExplore: {
+    cssSelectors: [
+      'nav a[href^="/gpts"]'
+    ],
+    textMatch: {
+      text: 'Explore',
+      scopeSelector: 'nav[aria-label="App navigation"]',
       maxAncestorDepth: 4,
       maxHeight: 60
     }
@@ -154,12 +136,11 @@ var SELECTORS = {
 
   composer: {
     cssSelectors: [
+      'form div[contenteditable="true"][aria-label="Ask ChatGPT"]',
+      'div[contenteditable="true"][aria-label="Ask ChatGPT"]',
       '#prompt-textarea',
-      '[id="prompt-textarea"]',
-      'textarea[data-id="root"]',
-      'div[contenteditable="true"][id="prompt-textarea"]',
-      'form textarea',
-      'div[contenteditable="true"]'
+      'form div[contenteditable="true"]',
+      'form textarea'
     ]
   },
 
@@ -167,14 +148,13 @@ var SELECTORS = {
 
   assistantMessages: {
     cssSelectors: [
-      '[data-message-author-role="assistant"]',
-      'div[data-message-id][data-message-author-role="assistant"]'
+      '[data-chatgpt-assistant-response]',
+      '[data-message-author-role="assistant"]'
     ]
   },
 
   conversationListItems: {
     cssSelectors: [
-      'nav li a[href^="/c/"]',
       'nav a[href^="/c/"]',
       'nav ol li a',
       'nav li a'

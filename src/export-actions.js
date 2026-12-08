@@ -6,6 +6,16 @@
  */
 
 /**
+ * Remove ChatShell UI, screen-reader-only labels ("ChatGPT said:") and
+ * buttons from a cloned message so they don't end up in exports.
+ * @param {HTMLElement} clone
+ */
+function stripNonContent(clone) {
+  clone.querySelectorAll('[class^="chs-"], .sr-only, button, [data-conversation-role]')
+    .forEach(el => el.remove());
+}
+
+/**
  * Extract plain text from an assistant message element.
  * Strips HTML tags and normalizes whitespace.
  * @param {HTMLElement} messageEl
@@ -15,7 +25,7 @@ function extractPlainText(messageEl) {
   // Clone to avoid modifying the DOM
   const clone = messageEl.cloneNode(true);
   // Remove any ChatShell-injected elements from the clone
-  clone.querySelectorAll('[class^="chs-"]').forEach(el => el.remove());
+  stripNonContent(clone);
   // Get text content
   let text = clone.innerText || clone.textContent || '';
   // Normalize whitespace but preserve paragraph breaks
@@ -31,7 +41,7 @@ function extractPlainText(messageEl) {
  */
 function extractMarkdown(messageEl) {
   const clone = messageEl.cloneNode(true);
-  clone.querySelectorAll('[class^="chs-"]').forEach(el => el.remove());
+  stripNonContent(clone);
 
   let md = '';
 

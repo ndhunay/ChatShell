@@ -354,8 +354,8 @@ function renderHeaderTitleSettings(container) {
   section.appendChild(createElement('p', {
     className: 'chs-help-text',
     textContent: isHidden
-      ? 'Replaces the model selector in the top nav. Leave empty to show nothing.'
-      : 'Enable "Hide model selector" in the View tab first. The title appears in its place.'
+      ? 'Shown at the left of the top header bar. Leave empty to show nothing.'
+      : 'Enable "Hide model selector" in the View tab first to show a custom title.'
   }));
 
   const currentTitle = _panelState.settings.headerTitle || '';

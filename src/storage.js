@@ -52,11 +52,10 @@ const STORAGE_DEFAULTS = {
       hideFooterDisclaimer: false,
       hideSidebarLibrary: false,
       hideSidebarApps: false,
-      hideSidebarDeepResearch: false,
       hideSidebarGPTs: false
     },
     panelCollapsed: true,
-    headerTitle: '',       // custom title shown in the top nav (empty = hidden)
+    headerTitle: '',       // custom title shown in the top header bar (empty = hidden)
     rewritePresets: null   // null means "use BUILTIN defaults"
   },
   library: {

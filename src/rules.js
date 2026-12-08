@@ -25,7 +25,7 @@ var RULE_DEFINITIONS = [
   {
     id: 'hideModelSelector',
     label: 'Hide model selector',
-    description: 'Remove the "ChatGPT" model picker from the top nav.',
+    description: 'Hide the model picker in the message box.',
     scope: 'header',
     defaultEnabled: true,
     apply(enabled) {
@@ -90,44 +90,35 @@ var RULE_DEFINITIONS = [
   // Detection uses the layered strategy from selectors.js — text matching
   // is scoped to `nav` elements only, never the full page.
 
+  // Rule ids keep their original names so saved toggles carry over.
   {
     id: 'hideSidebarLibrary',
-    label: 'Hide Library',
-    description: 'Hide the Library link in the left sidebar.',
+    label: 'Hide Images',
+    description: 'Hide the Images button in the left rail (was Library).',
     scope: 'sidebar',
     defaultEnabled: false,
     apply(enabled) {
-      applySidebarHideRule('sidebarLibrary', enabled);
+      applySidebarHideRule('sidebarImages', enabled);
     }
   },
   {
     id: 'hideSidebarApps',
-    label: 'Hide Apps',
-    description: 'Hide the Apps link in the left sidebar.',
+    label: 'Hide Plugins',
+    description: 'Hide the Plugins button in the left rail (was Apps).',
     scope: 'sidebar',
     defaultEnabled: false,
     apply(enabled) {
-      applySidebarHideRule('sidebarApps', enabled);
-    }
-  },
-  {
-    id: 'hideSidebarDeepResearch',
-    label: 'Hide Deep research',
-    description: 'Hide the Deep research link in the left sidebar.',
-    scope: 'sidebar',
-    defaultEnabled: false,
-    apply(enabled) {
-      applySidebarHideRule('sidebarDeepResearch', enabled);
+      applySidebarHideRule('sidebarPlugins', enabled);
     }
   },
   {
     id: 'hideSidebarGPTs',
-    label: 'Hide GPTs / Explore GPTs',
-    description: 'Hide the GPTs or Explore GPTs section in the left sidebar.',
+    label: 'Hide Explore',
+    description: 'Hide the Explore button in the left rail (was GPTs).',
     scope: 'sidebar',
     defaultEnabled: false,
     apply(enabled) {
-      applySidebarHideRule('sidebarGPTs', enabled);
+      applySidebarHideRule('sidebarExplore', enabled);
     }
   }
 ];
@@ -158,9 +149,11 @@ function applyHeaderTitle(titleText, selectorHidden) {
     return;
   }
 
-  // Find the model selector to place the title in its position
-  const modelEl = findElement('modelSelector');
-  if (!modelEl) return;
+  // The model picker now lives in the composer, so the title goes at the
+  // start of the page's header toolbar (left of the chat title) instead.
+  const header = document.querySelector('[data-app-shell-header-toolbar]') ||
+    document.querySelector('header');
+  if (!header) return;
 
   const titleEl = createElement('div', {
     id: 'chs-header-title',
@@ -168,9 +161,8 @@ function applyHeaderTitle(titleText, selectorHidden) {
     textContent: titleText
   });
 
-  // Insert as a sibling right where the model selector sits
-  modelEl.parentElement.insertBefore(titleEl, modelEl);
-  log('Header title mounted (replacing model selector)');
+  header.insertBefore(titleEl, header.firstChild);
+  log('Header title mounted in header');
 }
 
 /**

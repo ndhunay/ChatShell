@@ -36,17 +36,22 @@ function findElement(key) {
     }
   }
 
-  // Layer 2 — ARIA matching
+  // Layer 2 — ARIA matching. Native elements carry their role implicitly,
+  // so role 'button' also checks <button> and role 'link' also checks <a>.
   if (config.ariaMatch) {
-    const { role, labelPattern } = config.ariaMatch;
-    const candidates = role
-      ? document.querySelectorAll(`[role="${role}"]`)
-      : document.querySelectorAll('*');
-    for (const el of candidates) {
-      const label = el.getAttribute('aria-label') || '';
-      if (labelPattern && labelPattern.test(label)) {
-        log(`[${key}] Found via ARIA label: "${label}"`);
-        return el;
+    const { role, labelPattern, scopeSelector } = config.ariaMatch;
+    const native = { button: 'button', link: 'a[href]' }[role];
+    const roleSel = role ? `[role="${role}"]` + (native ? `, ${native}` : '') : '[aria-label]';
+    const scopes = scopeSelector
+      ? Array.from(document.querySelectorAll(scopeSelector))
+      : [document];
+    for (const scope of scopes) {
+      for (const el of scope.querySelectorAll(roleSel)) {
+        const label = el.getAttribute('aria-label') || '';
+        if (labelPattern && labelPattern.test(label)) {
+          log(`[${key}] Found via ARIA label: "${label}"`);
+          return el;
+        }
       }
     }
   }
@@ -80,6 +85,10 @@ function findAllElements(key) {
   return [];
 }
 
+// Never treat a chat or GPT link as a UI control: a chat titled "Images"
+// must not be hidden by the Images rule.
+const TEXT_MATCH_EXCLUDE = 'a[href^="/c/"], a[href^="/g/"], [data-chatgpt-assistant-response], [data-message-author-role]';
+
 /**
  * Text-based element detection, scoped to avoid false positives in chat content.
  */
@@ -97,6 +106,7 @@ function findByTextMatch(key, matchConfig) {
       const trimmed = node.textContent.trim();
       const matches = partial ? trimmed.includes(text) : trimmed === text;
       if (!matches) continue;
+      if (node.parentElement && node.parentElement.closest(TEXT_MATCH_EXCLUDE)) continue;
 
       let candidate = node.parentElement;
       for (let depth = 0; depth < maxAncestorDepth && candidate; depth++) {
