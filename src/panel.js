@@ -365,7 +365,7 @@ function renderHeaderTitleSettings(container) {
     className: 'chs-input chs-input-sm',
     value: currentTitle,
     placeholder: 'e.g. My AI Workspace',
-    disabled: !isHidden ? 'disabled' : undefined,
+    disabled: !isHidden,
     onInput: (e) => {
       _panelState.settings.headerTitle = e.target.value;
       storageSave('settings', _panelState.settings);

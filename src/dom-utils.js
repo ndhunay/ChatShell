@@ -188,12 +188,15 @@ function getChatTitle() {
 function createElement(tag, attrs = {}, children = []) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
+    // Skip unset attributes: setAttribute('disabled', undefined) would add
+    // disabled="undefined", and any present boolean attribute is truthy.
+    if (v === undefined || v === null || v === false) continue;
     if (k === 'className') el.className = v;
     else if (k === 'textContent') el.textContent = v;
     else if (k === 'innerHTML') el.innerHTML = v;
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
-    else el.setAttribute(k, v);
+    else el.setAttribute(k, v === true ? '' : v);
   }
   for (const child of children) {
     if (typeof child === 'string') el.appendChild(document.createTextNode(child));

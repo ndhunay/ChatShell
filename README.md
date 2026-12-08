@@ -35,8 +35,7 @@ Toggleable rules grouped by scope:
 **Header & Top Nav**
 | Toggle | Description |
 |---|---|
-| Hide model selector | Remove the model picker from the top nav |
-| Hide top header clutter | Minimize the top header bar |
+| Hide model selector | Remove the model picker from the top nav (on by default) |
 
 **Layout & Spacing**
 | Toggle | Description |
@@ -58,6 +57,10 @@ All toggles persist across reloads.
 
 ### Settings — Configuration
 In-panel settings editor for power users:
+
+**Header Title**
+- Show your own title in the top nav where the model selector was
+- Only available while **Hide model selector** is on; leave it empty to show nothing
 
 **Rewrite Presets**
 - View, edit, add, remove, reorder, and enable/disable presets
